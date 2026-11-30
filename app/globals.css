@@ -133,6 +133,7 @@
 
   .btn-gold::after {
     content: "";
+    pointer-events: none;
     position: absolute;
     inset: 0;
     background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.38) 48%, transparent 72%);
