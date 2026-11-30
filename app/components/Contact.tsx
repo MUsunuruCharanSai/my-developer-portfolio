@@ -17,16 +17,26 @@ const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
 
-    console.log("Form submitted:", { name, email, message })
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    const whatsappMessage = [
+      "Hello Charan Sai,",
+      "",
+      `Name: ${name.trim()}`,
+      `Email: ${email.trim()}`,
+      "",
+      "Message:",
+      message.trim(),
+    ].join("\n")
+
+    const whatsappUrl = `https://wa.me/917601017292?text=${encodeURIComponent(whatsappMessage)}`
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer")
 
     toast({
-      title: "Message Sent",
-      description: "Thank you for your message. I'll get back to you soon!",
+      title: "Opening WhatsApp",
+      description: "Your message is ready to send on WhatsApp.",
       variant: "default",
     })
 
@@ -50,7 +60,7 @@ const Contact = () => {
           >
             <h3 className="text-2xl font-medium text-[#f7f1e4]">Get in Touch</h3>
             <p className="mt-2 mb-7 text-sm leading-7 text-[#c4b48f]">
-              Fill out the form and I will get back to you as soon as possible.
+              Fill out the form and your message will open in WhatsApp so you can send it directly.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -82,10 +92,10 @@ const Contact = () => {
               />
               <button type="submit" className="btn-gold h-12 w-full disabled:opacity-60" disabled={isSubmitting}>
                 {isSubmitting ? (
-                  "Sending..."
+                  "Opening WhatsApp..."
                 ) : (
                   <>
-                    Send Message <Send className="ml-2 h-4 w-4" />
+                    Send on WhatsApp <Send className="ml-2 h-4 w-4" />
                   </>
                 )}
               </button>
@@ -98,10 +108,13 @@ const Contact = () => {
             viewport={{ once: true }}
             className="surface surface-glow p-7 sm:p-9"
           >
-            <h3 className="text-2xl font-medium text-[#f7f1e4]">Contact Information</h3>
-            <p className="mt-2 mb-7 text-sm leading-7 text-[#c4b48f]">
-              Feel free to reach out through any of these channels.
-            </p>
+            <h3 className="text-2xl font-medium text-[#f7f1e4]">Have something in mind? Let&apos;s talk.</h3>
+            <a
+              href="mailto:charansaimusunuru@gmail.com"
+              className="mt-4 mb-8 inline-block break-all text-lg font-medium text-[#e8c547] transition-colors hover:text-[#fff1b8]"
+            >
+              charansaimusunuru@gmail.com
+            </a>
 
             <div className="space-y-5">
               <div className="flex items-center gap-4">
@@ -120,7 +133,12 @@ const Contact = () => {
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-[0.16em] text-[#c4b48f]">Email</p>
-                  <p className="break-all text-sm font-medium text-[#f7f1e4]">charansaimusunuru@gmail.com</p>
+                  <a
+                    href="mailto:charansaimusunuru@gmail.com"
+                    className="break-all text-sm font-medium text-[#f7f1e4] transition-colors hover:text-[#e8c547]"
+                  >
+                    charansaimusunuru@gmail.com
+                  </a>
                 </div>
               </div>
 
@@ -142,12 +160,6 @@ const Contact = () => {
               </div>
             </div>
 
-            <div className="mt-8 border-t border-[#d4af37]/20 pt-6">
-              <p className="text-[15px] leading-7 text-[#d8ccb4]">
-                I am currently available for freelance work and full-time positions. Let us work together on your next
-                project.
-              </p>
-            </div>
           </motion.div>
         </div>
       </div>
