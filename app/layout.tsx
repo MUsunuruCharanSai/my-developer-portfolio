@@ -3,6 +3,7 @@ import "./globals.css"
 import { Inter, Playfair_Display } from "next/font/google"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
+import BackToTop from "./components/BackToTop"
 import SmoothScroll from "./components/SmoothScroll"
 import GoldAtmosphere from "./components/GoldAtmosphere"
 import { Toaster } from "@/components/ui/toaster"
@@ -33,6 +34,7 @@ export default function RootLayout({
           <main className="min-h-screen">{children}</main>
           <Footer />
         </div>
+        <BackToTop />
         <Toaster />
         <SmoothScroll />
       </body>
