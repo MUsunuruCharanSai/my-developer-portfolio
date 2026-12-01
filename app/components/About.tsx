@@ -43,7 +43,7 @@ const About = () => {
           >
             <p>
               I am a Software Engineer at Volteo Maritime, specializing in scalable web applications and AI-driven
-              solutions. Having progressed from Full-Stack Intern to Software Engineer, I have gained experience in
+              solutions. Having progressed from Intern to Software Engineer, I have gained experience in
               enterprise application development, Angular-to-React migration, API integration, and performance
               optimization across maritime systems.
             </p>

@@ -17,7 +17,7 @@ const roles = [
     ],
   },
   {
-    title: "Full-Stack Intern",
+    title: "Intern",
     company: "Volteo Maritime",
     period: "October 2025 – February 2026",
     current: false,
@@ -28,7 +28,7 @@ const roles = [
     ],
   },
   {
-    title: "Full-Stack Intern",
+    title: "Intern",
     company: "Volteo Maritime",
     period: "February 2025 – June 2025",
     current: false,
