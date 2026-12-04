@@ -44,6 +44,7 @@ const KindWords = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.08 }}
+                className="h-full min-w-0"
               >
                 <CommentCard comment={comment} />
               </motion.div>

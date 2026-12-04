@@ -6,7 +6,7 @@ const CommentCard = ({ comment }: { comment: Comment }) => {
   const initial = comment.name.trim().charAt(0).toUpperCase() || "?"
 
   return (
-    <article className="surface surface-glow p-6 sm:p-7">
+    <article className="surface surface-glow flex h-full min-w-0 flex-col p-6 sm:p-7">
       <div className="flex items-start gap-4">
         {comment.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -24,12 +24,14 @@ const CommentCard = ({ comment }: { comment: Comment }) => {
         )}
 
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-medium text-[#f7f1e4]">{comment.name}</h3>
-          <p className="mt-0.5 text-xs uppercase tracking-[0.14em] text-[#c4b48f]">{comment.roleCompany}</p>
+          <h3 className="break-words text-lg font-medium text-[#f7f1e4]">{comment.name}</h3>
+          <p className="mt-0.5 break-words text-xs uppercase tracking-[0.14em] text-[#c4b48f]">{comment.roleCompany}</p>
         </div>
       </div>
 
-      <p className="mt-5 text-sm leading-7 text-[#d9cdb3]">&ldquo;{comment.description}&rdquo;</p>
+      <p className="mt-5 flex-1 whitespace-pre-line break-words text-sm leading-7 text-[#d9cdb3] [overflow-wrap:anywhere]">
+        &ldquo;{comment.description}&rdquo;
+      </p>
     </article>
   )
 }
