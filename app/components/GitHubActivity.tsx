@@ -1,49 +1,63 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import dynamic from "next/dynamic"
+import { useEffect, useMemo, useState } from "react"
 import { motion } from "framer-motion"
 import { Github, ExternalLink } from "lucide-react"
 import SectionHeader from "./SectionHeader"
-
-const GitHubCalendar = dynamic(
-  () => import("react-github-calendar").then((mod) => mod.GitHubCalendar),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-28 items-center justify-center text-sm text-[#c4b48f]">Loading contributions…</div>
-    ),
-  }
-)
+import type { GitHubStats } from "@/app/api/github/route"
 
 const GITHUB_USERNAME = "MUsunuruCharanSai"
+const profileUrl = `https://github.com/${GITHUB_USERNAME}`
 
-const statsUrl =
-  `https://github-readme-stats.vercel.app/api?username=${GITHUB_USERNAME}` +
-  `&show_icons=true&count_private=true` +
-  `&title_color=e8c547&icon_color=e8c547&text_color=e9dfc8&bg_color=0b0a08` +
-  `&border_color=d4af37&ring_color=e8c547&hide_border=false`
+const LEVEL_COLORS = ["#1a1712", "#6b5210", "#a07a18", "#d4af37", "#e8c547"]
 
-const streakUrl =
-  `https://streak-stats.demolab.com/?user=${GITHUB_USERNAME}` +
-  `&theme=dark&background=0b0a08&border=d4af37&stroke=d4af37` +
-  `&ring=e8c547&fire=e8c547&currStreakNum=f7f1e4&sideNums=e8c547` +
-  `&currStreakLabel=e8c547&sideLabels=c4b48f&dates=d8ccb4`
+type Cell = { date: string; count: number; level: number } | null
 
-const activityGraphUrl =
-  `https://github-readme-activity-graph.vercel.app/graph?username=${GITHUB_USERNAME}` +
-  `&bg_color=0b0a08&color=e8c547&line=d4af37&point=fff1b8` +
-  `&area=true&area_color=d4af37&hide_border=true&custom_title=${encodeURIComponent(
-    "Musunuru Charan Sai's Contribution Graph"
-  )}`
+const buildWeeks = (days: GitHubStats["days"]): Cell[][] => {
+  if (days.length === 0) return []
+  // Pad the first week so each column starts on Sunday.
+  const offset = new Date(`${days[0].date}T00:00:00Z`).getUTCDay()
+  const cells: Cell[] = [...Array(offset).fill(null), ...days]
+  const weeks: Cell[][] = []
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
+  return weeks
+}
+
+const formatNumber = (value: number) => value.toLocaleString("en-US")
+
+const StatCard = ({ label, value }: { label: string; value: string }) => (
+  <div className="surface p-5">
+    <p className="text-[11px] uppercase tracking-[0.2em] text-[#c4b48f]">{label}</p>
+    <p className="mt-2 font-display text-3xl font-semibold text-[#f7f1e4]">{value}</p>
+  </div>
+)
 
 const GitHubActivity = () => {
-  const [mounted, setMounted] = useState(false)
-  const profileUrl = `https://github.com/${GITHUB_USERNAME}`
+  const [stats, setStats] = useState<GitHubStats | null>(null)
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
 
   useEffect(() => {
-    setMounted(true)
+    let cancelled = false
+    const load = async () => {
+      try {
+        const res = await fetch("/api/github")
+        if (!res.ok) throw new Error("Failed")
+        const data = (await res.json()) as GitHubStats
+        if (!cancelled) {
+          setStats(data)
+          setStatus("ready")
+        }
+      } catch {
+        if (!cancelled) setStatus("error")
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
   }, [])
+
+  const weeks = useMemo(() => buildWeeks(stats?.days ?? []), [stats])
 
   return (
     <section id="github" className="section-shell">
@@ -79,63 +93,57 @@ const GitHubActivity = () => {
             </a>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            <div className="surface overflow-hidden p-3 sm:p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={statsUrl}
-                alt={`${GITHUB_USERNAME} GitHub stats`}
-                className="h-auto w-full"
-                loading="lazy"
-              />
+          {status === "loading" && <div className="surface p-8 text-center text-sm text-[#c4b48f]">Loading GitHub stats…</div>}
+
+          {status === "error" && (
+            <div className="surface p-8 text-center text-sm text-[#c4b48f]">
+              Live stats are unavailable right now.{" "}
+              <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="text-[#e8c547] hover:underline">
+                View the profile on GitHub
+              </a>
+              .
             </div>
+          )}
 
-            <div className="surface overflow-hidden p-3 sm:p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={streakUrl}
-                alt={`${GITHUB_USERNAME} GitHub streak`}
-                className="h-auto w-full"
-                loading="lazy"
-              />
-            </div>
-          </div>
-
-          <div className="surface overflow-hidden p-3 sm:p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={activityGraphUrl}
-              alt={`${GITHUB_USERNAME} contribution graph`}
-              className="h-auto w-full"
-              loading="lazy"
-            />
-          </div>
-
-          <div className="surface overflow-x-auto p-4 sm:p-6">
-            <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-[#e8c547]">Contribution Calendar</p>
-            <div className="min-w-[680px]">
-              {mounted ? (
-                <GitHubCalendar
-                  username={GITHUB_USERNAME}
-                  colorScheme="dark"
-                  blockSize={12}
-                  blockMargin={4}
-                  fontSize={12}
-                  theme={{
-                    dark: ["#1a1712", "#6b5210", "#a07a18", "#d4af37", "#e8c547"],
-                  }}
-                  style={{
-                    color: "#d8ccb4",
-                    width: "100%",
-                  }}
+          {status === "ready" && stats && (
+            <>
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <StatCard label="Followers" value={formatNumber(stats.followers)} />
+                <StatCard label="Public Repos" value={formatNumber(stats.publicRepos)} />
+                <StatCard label="Total Stars" value={formatNumber(stats.totalStars)} />
+                <StatCard
+                  label="Contributions (1y)"
+                  value={stats.totalContributions === null ? "—" : formatNumber(stats.totalContributions)}
                 />
-              ) : (
-                <div className="flex h-28 items-center justify-center text-sm text-[#c4b48f]">
-                  Loading contributions…
+                <StatCard label="Current Streak" value={`${stats.currentStreak}d`} />
+                <StatCard label="Longest Streak" value={`${stats.longestStreak}d`} />
+              </div>
+
+              {weeks.length > 0 && (
+                <div className="surface overflow-x-auto p-4 sm:p-6">
+                  <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-[#e8c547]">Contribution Calendar</p>
+                  <div className="flex gap-[4px]">
+                    {weeks.map((week, weekIndex) => (
+                      <div key={weekIndex} className="flex flex-col gap-[4px]">
+                        {week.map((cell, dayIndex) =>
+                          cell ? (
+                            <div
+                              key={cell.date}
+                              title={`${cell.count} contribution${cell.count === 1 ? "" : "s"} on ${cell.date}`}
+                              className="h-3 w-3 rounded-[3px]"
+                              style={{ backgroundColor: LEVEL_COLORS[cell.level] }}
+                            />
+                          ) : (
+                            <div key={`empty-${weekIndex}-${dayIndex}`} className="h-3 w-3" />
+                          )
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
-            </div>
-          </div>
+            </>
+          )}
         </motion.div>
       </div>
     </section>
